@@ -1,0 +1,30 @@
+plugins { id 'java' }
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+jar {
+    manifest { attributes 'Main-Class': 'js5.Server' }
+}
+
+// Plain JDK and unittest checks keep the service build usable without a repository.
+sourceSets {
+    checks {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+def protocolTest = tasks.register('protocolTest', JavaExec) {
+    classpath = sourceSets.checks.runtimeClasspath
+    mainClass = 'js5.ProtocolChecks'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    timeout = Duration.ofSeconds(30)
+}
+
+def storeTest = tasks.register('storeTest', Exec) {
+    commandLine 'python3', '-B', '-m', 'unittest', '-v', 'test_cache'
+}
+
+test.dependsOn protocolTest, storeTest

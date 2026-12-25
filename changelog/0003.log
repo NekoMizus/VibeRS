@@ -1,0 +1,22 @@
+Revision 468 local updates and interactive login
+
+Added a separate Java 21 JS5 service so both clients can load the supplied
+cache over loopback. The offline reader checks sector chains and preserves
+compressed data. The service validates lengths, checksums and versions,
+builds the master table and sends only requested records. It handles
+priority requests between responses and isolates bad connections.
+
+Added an isolated launcher with a short reply probe, cold and warm tests
+and a visible window option. Both clients sent the predicted control and
+master request after status zero. Each cold run fetched 16 indexes and
+38,923 groups. All saved records matched the source. Each warm run fetched
+only the 136-byte master response.
+
+All four runs opened the empty form and returned to the welcome screen
+after downloads settled. No credentials were entered. The JS5 guide covers
+setup, timings and replay commands. Cache data and captures stay private.
+
+Added offline checks for damaged records, framing boundaries, fragmented
+and pipelined messages and reconnects. The clean build reproduced the
+Phase 1 client JAR and mapping byte for byte. The refusal, sample,
+first-write and 14 semantic tests still passed.

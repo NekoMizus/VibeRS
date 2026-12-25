@@ -5,7 +5,12 @@ home, both JARs sent **`0f 00 00 01 d4`** to **`127.0.0.1:40001`**. The
 recorder read five bytes and closed without replying. The first write selects
 JS5 and gives the revision. The master-index request comes later.
 
-## Next test for Part 3
+## Part 2 prediction and Part 3 result
+
+The [local JS5 runs](../../js5/README.md#observed-exchange) confirmed the
+following prediction for both clients, including the order of the control
+message and master request. The original five-byte recorder still closes
+without a reply.
 
 **Derived from bytecode.** In a separate isolated test, accept one connection
 per JAR, verify those five bytes, then send exactly **`00`** on that socket.
@@ -26,9 +31,8 @@ a message or combines both. Close there. No cache contents are needed.
 
 Offsets start at zero in each message. Multibyte fields are big-endian.
 
-**Unresolved.** No successful status, control message, master request or
-index reply has been observed. The client selects control codes 2 and 3 by
-state. The server's interpretation of them remains unverified.
+**Unresolved.** The client selects control codes 2 and 3 by state. Startup
+used code 3. The historical server's interpretation remains unverified.
 
 ## Replay and evidence
 
@@ -222,7 +226,8 @@ is skipped on a fresh start (`nb.<clinit>` 53–54 sets `nb.H = 0`).
   `hc.a(ILga;I)V` 23–70 also handles archives registered after receipt.
   The client reads these pairs directly. An uncompressed table for the
   16 registered archives needs 128 payload bytes. Its contents and any
-  extra entries remain unobserved.
+  extra entries on the historical service remain unobserved. Both clients
+  accepted the local 128-byte table.
 - **Other responses.** At 1017–1159 the pump checks CRC32 over the
   reconstructed container excluding padding. A mismatch closes the socket,
   increments `client.cb` and returns false. A match clears the stream and
@@ -298,6 +303,6 @@ later block boundary.
 
 **Observed.** The independent [record samples](../Samples.java) passed
 for a missing record and writes followed by reads of 1, 511, 512, 513,
-1,537 and 12 bytes in both JARs. **Unresolved.** The empty-home capture
-ends before index or group validation. It establishes no cache population
-or successful update exchange.
+1,537 and 12 bytes in both JARs. The first-write capture stops before
+validation. The [cold and warm runs](../../js5/README.md#cold-and-warm-results)
+check the records written during an actual update.

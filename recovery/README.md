@@ -138,8 +138,10 @@ The first drawing is brief. The verifier reports inconclusive screen evidence
 when snapshots differ or a frame is missed. It always requires two loop traces,
 the reference update failure, matching class sets and matching sample results.
 No endpoint, host, authentication, cryptography or integrity checks were changed.
-Login, gameplay, applet hosting and live services remain untested. These checks
-cover the observed paths and do not establish equivalence of every method.
+These checks cover the observed paths and do not establish equivalence of
+every method. The later [local update test](../js5/README.md) reaches the
+login form. Authentication, gameplay, applet hosting and live services
+remain untested.
 
 The separate [startup and JS5 trace](semantic/startup-js5.md) follows the
 first connection through the original bytecode. It includes the loopback

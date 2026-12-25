@@ -1,9 +1,9 @@
 # VibeRS
 
 VibeRS recovers the revision 468 Java client from a private copy of the August
-2007 gamepack. In isolated startup tests the original and rebuilt clients
-send the same five-byte JS5 handshake. With no listener, both report
-`error_game_js5connect` after four refused connections.
+2007 gamepack. Both the original and rebuilt clients can reach the interactive
+login screen using a local JS5 update service. Accounts and gameplay remain
+outside this test.
 
 ## Rebuild
 
@@ -29,6 +29,23 @@ is only needed to recreate or verify the source tree. For another replay, omit
 | Recovered Java with mechanical names | `.ai/deob468/local/client/src/main/java/` |
 | Original and recovered names with JVM descriptors | `build/reports/map.tsv` |
 | Standalone client with original runtime names | `build/libs/client-468.jar` |
+| Local Java 21 update service | `js5/build/libs/js5.jar` |
+
+## Open the login screen
+
+Add the supplied [cache 633](https://archive.openrs2.org/caches/runescape/633)
+ZIP under `.ai/original/` as `cache-*.zip`. On Linux with
+[the isolation tools and a trusted X11 display](js5/README.md#setup), run
+from the project root with a fresh label.
+
+```bash
+python3 js5/login.py --visible rebuilt --label window
+```
+
+Select **Existing User**, then **Cancel**. Leave both fields empty. Close
+the window to stop. Use `--visible reference` for the original client.
+The [JS5 guide](js5/README.md) covers the automated cold and warm runs,
+protocol checks and request counts.
 
 ## Verify startup
 
@@ -39,8 +56,8 @@ run the following from the project root.
 python3 recovery/verify.py --label verify
 ```
 
-This compares the two archives, runs each in a separate offline environment
-and compares the results of deterministic sample calls. The screenshots,
+This compares the archives and sample calls in isolation. With no listener,
+both clients report `error_game_js5connect` after four refusals. The screenshots,
 class origins and loop traces go to `.ai/tmp/deob468/verify-{reference,rebuilt}/`.
 Use a fresh label for each run. Keep private inputs, source, binaries and local
 evidence out of Git.
@@ -59,4 +76,4 @@ python3 recovery/loopback.py --label handshake
 
 Each recorder accepts one connection, reads `0f 00 00 01 d4` and closes
 without replying. The [startup trace](recovery/semantic/startup-js5.md)
-shows how to resolve the aliases and what to test after a one-byte reply.
+shows how to resolve the aliases and follow the handshake through the bytecode.
