@@ -1,0 +1,14 @@
+# Verified for the supplied 468 JAR only. Run in a fresh scratch directory.
+[profile]
+input = "input.jar"
+
+[profile.deob]
+enable = true
+transformers = ["OpaquePredicatePort", "MonitorPort", "AnnotateObfuscatedNames", "UniqueRenamer"]
+
+[profile.remap]
+enable = false
+
+[profile.source]
+decompile = false
+cleanup = false

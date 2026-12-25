@@ -1,8 +1,18 @@
+# Private inputs, scratch space and recovered files
+/.ai/original/
+/.ai/tmp/
+/.ai/deob468/local/
+
+# Local Gradle state and build outputs
+/.gradle/
+/build/
+
 # Compiled class file
 *.class
 
 # Log file
 *.log
+!changelog/*.log
 
 # BlueJ files
 *.ctxt

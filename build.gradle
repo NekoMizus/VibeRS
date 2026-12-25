@@ -1,0 +1,79 @@
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+import groovy.json.JsonSlurper
+
+plugins { id 'java' }
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+def local = file('.ai/deob468/local')
+def tools = new JsonSlurper().parse(file('recovery/tools.lock.json'))
+def asm = new File(local, "tools/${tools.lostcity.file}")
+def runtime = layout.buildDirectory.dir('runtime')
+def mapping = layout.buildDirectory.file('reports/map.tsv')
+def sha256 = { bytes -> MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString() }
+
+sourceSets {
+    recovered {
+        java.setSrcDirs([new File(local, 'client/src/main/java')])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 8
+    options.compilerArgs.addAll(['-proc:none', '-implicit:none', '-Xmaxerrs', '2000'])
+}
+
+// A separate build-time class path keeps both ASM and the original JAR out of the client.
+def restore = tasks.register('restoreRuntimeNames', Exec) {
+    dependsOn compileRecoveredJava
+    def classes = compileRecoveredJava.destinationDirectory
+    def program = file('recovery/RuntimeNames.java')
+    def launcher = javaToolchains.launcherFor(java.toolchain)
+    inputs.dir(classes)
+    inputs.files(program, asm, 'recovery/tools.lock.json')
+    outputs.dir(runtime)
+    outputs.file(mapping)
+    doFirst {
+        if (sha256(asm.bytes) != tools.lostcity.sha256)
+            throw new GradleException('Unexpected ASM provider. Check recovery/tools.lock.json')
+        delete runtime
+        commandLine launcher.get().executablePath, '-cp', asm, program, classes.get(), runtime.get(), mapping.get()
+    }
+    doLast {
+        if (sha256(mapping.get().asFile.bytes) != '3e343f2c5cbda969d3af708eedb0d34302f36d990c8c820cb9c0e2df7d997739')
+            throw new GradleException('Recovered declarations differ from the verified 468 map')
+    }
+}
+
+jar {
+    dependsOn restore
+    from runtime
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    // Reproduce the sole resource byte for byte, including its historical producer string.
+    manifest { attributes 'Created-By': '1.6.0_02 (Sun Microsystems Inc.)' }
+}
+
+tasks.register('checkClientBaseline') {
+    dependsOn jar
+    doLast {
+        if (!configurations.recoveredCompileClasspath.empty || !configurations.recoveredRuntimeClasspath.empty)
+            throw new GradleException('Unexpected client dependencies')
+        def sources = sourceSets.recovered.allJava.files
+        if (sources.size() != 161 || sources.any { it.getText("UTF-8") =~ /(?i)VF: (?!synthetic (field|method))|failed to decompile|decompilation (error|failed)/ })
+            throw new GradleException('Missing sources or incomplete method. Review the decompiler output')
+        new ZipFile(jar.archiveFile.get().asFile).withCloseable { zip ->
+            def files = zip.entries().findAll { !it.directory }*.name
+            def manifest = zip.getEntry('META-INF/MANIFEST.MF')
+            if (files.size() != 161 || files.count { it.endsWith('.class') } != 160 ||
+                    !files.contains('client.class') || files.contains('ObfuscatedName.class') ||
+                    sha256(zip.getInputStream(manifest).bytes) != '0042da31c5317369c2a6516ebea66d7c7d8076ad14a155c291b4b844a6561b16')
+                throw new GradleException('Unexpected client archive contents')
+        }
+    }
+}
+check.dependsOn checkClientBaseline

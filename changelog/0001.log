@@ -1,0 +1,20 @@
+Revision 468 client recovery
+
+Added a repeatable way to recover all 160 client classes from the verified
+local JAR. The recipe checks the input and tool digests, preserves the
+original names in a mapping and keeps proprietary files out of Git.
+
+Repaired the decompiler output using the original instructions. This restored
+synchronization, exception causes and messages, static initialization order,
+array evaluation and numeric widths. A narrowed loop variable had caused
+the first compiled client to hang while creating a table for 500 entries.
+
+Added a Gradle build that restores the runtime names used by reflection,
+removes the temporary annotation helper and reproduces the original manifest.
+Two clean builds and a separate project copy produced identical JARs.
+
+Added an offline startup check and deterministic comparison tests. The
+original and rebuilt clients matched on all 5,459 declarations, the loading
+frame and 1,046 lines of sample output. Both entered the game loop and
+reported error_game_js5connect without an update service. The recovery
+notes describe how to repeat these checks and what remains untested.
