@@ -1,0 +1,19 @@
+Revision 468 startup and first JS5 write
+
+Traced standalone startup from the main thread through the loading loop,
+socket task and writer. The notes explain how the client retries, requests
+the master index and checks local records before downloading groups.
+
+Added 72 aliases with original bytecode evidence. The resolver uses full
+JVM descriptors to distinguish overloads and looks up recovered names in
+the build map. The recovered Java and runtime names stay unchanged.
+
+Added an isolated one-connection recorder. Both clients sent 0f 00 00 01 d4
+to loopback port 40001 before and after the clean build. The recorder sent
+no reply. The next test can return one zero byte and check for the control
+message followed by the priority request for archive 255, group 255.
+
+The offline JDK 21 build reproduced the Phase 1 JAR and map byte for byte.
+The independent refusal test still matched 5,459 declarations and 1,046
+sample lines. Both clients reported error_game_js5connect after four refusals.
+All 14 alias and recorder tests passed.

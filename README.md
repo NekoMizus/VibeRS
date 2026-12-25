@@ -1,9 +1,9 @@
 # VibeRS
 
 VibeRS recovers the revision 468 Java client from a private copy of the August
-2007 gamepack. The current milestone ends at isolated startup. Both the original
-and the rebuilt client draw the same loading bar and enter the game loop before
-reporting `error_game_js5connect` with no update service available.
+2007 gamepack. In isolated startup tests the original and rebuilt clients
+send the same five-byte JS5 handshake. With no listener, both report
+`error_game_js5connect` after four refused connections.
 
 ## Rebuild
 
@@ -47,3 +47,16 @@ evidence out of Git.
 
 See the [recovery notes](recovery/README.md) for the bytecode evidence,
 reference hashes, replay checks and scope of verification.
+
+## Check the first JS5 write
+
+After the build, run the separate loopback comparison with the same isolation
+prerequisites and Python 3.10+ available under `/usr`.
+
+```bash
+python3 recovery/loopback.py --label handshake
+```
+
+Each recorder accepts one connection, reads `0f 00 00 01 d4` and closes
+without replying. The [startup trace](recovery/semantic/startup-js5.md)
+shows how to resolve the aliases and what to test after a one-byte reply.

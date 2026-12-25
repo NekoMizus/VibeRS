@@ -1,0 +1,73 @@
+kind	original_owner	original_name	original_desc	semantic_name	evidence	confidence
+method	client	main	([Ljava/lang/String;)V	standaloneMain	client.main @350-385 sets loopback and launches build 468	high
+field	mc	o	I	worldId	client.main @25-31 parses argument 0 for the port calculation	high
+field	ka	Yc	I	environmentMode	client.main @34-94 selects 0, 1 or 2 for live, office or local	high
+field	ve	n	Ljava/lang/String;	serverHost	client.main @350-352 supplies the host read at client.h @113	high
+class	lf			ClientShell	lf.run @184-280 sets up the display and drives ticks and drawing	high
+method	lf	a	(IIILjava/lang/String;III)V	startStandalone	client.main @385 passes dimensions and revision into the shell	high
+class	dc			TaskDispatcher	lf.a(IIILjava/lang/String;III)V @114-144 creates it and submits the shell	high
+method	dc	a	(ILjava/lang/Runnable;I)Lcc;	submitThread	dc.run @87-129 starts a daemon for task type 2	high
+method	dc	a	(IIILjava/lang/Object;I)Lcc;	enqueueTask	dc.a(IIILjava/lang/Object;I)Lcc; @14-101 links a request and notifies the worker	high
+method	dc	run	()V	dispatchTasks	dc.run @15-54 dequeues work and @253-292 publishes socket results	high
+class	cc			DispatchTask	dc.run @77-84 reads the task type	high
+field	cc	d	I	taskStatus	dc.run @278-292 writes 1 on success or 2 on failure	high
+field	cc	a	Ljava/lang/Object;	taskResult	client.h @192-198 casts the completed result to Socket	high
+method	lf	run	()V	runClientLoop	lf.run @211-270 calls setup, ticks and drawing	high
+method	client	a	(B)V	initializeClient	lf.run @211 dispatches to the override that selects ports at @12-125	high
+field	be	D	I	alternatePort	client.a(B)V @12-30 selects 50000 plus world or 443	high
+field	dd	L	I	primaryPort	client.a(B)V @99-119 selects 40000 plus world or 43594	high
+field	fc	E	I	currentPort	client.h @116-120 passes this port to the socket task	high
+method	lf	c	(B)V	runTick	lf.run @251 calls this once per clock tick	high
+method	client	a	(I)V	tickClient	lf.c(B)V @103-107 dispatches to the override with argument 1000	high
+field	tb	g	I	gameState	client.a(I)V @80-186 selects the loading path for states 0 and 5	high
+method	client	d	(Z)V	tickJs5	client.a(I)V @12-14 calls this before loading	high
+method	ve	b	(B)V	advanceLoading	client.a(I)V @88 and @182 calls this in states 0 and 5	high
+field	be	B	I	loadingStage	ve.b(B)V @89, @204 and @433 advances to stages 20, 30 and 40	high
+method	t	a	(IBZZZ)Lga;	createArchive	ve.b(B)V @218-417 constructs archives 0 through 15	high
+class	ga			Js5Archive	ga.<init> @23-52 takes two record stores and registers an archive ID	high
+method	hc	a	(ILga;I)V	registerArchive	ga.<init> @52 requests or reads the master entry	high
+field	me	t	[Lga;	waitingArchives	hc.a(ILga;I)V @86-91 registers consumers for jf.a(I)Z @1181	high
+method	sa	a	(ZBBIILga;I)V	queueJs5Request	hc.a(ILga;I)V @71-83 queues the priority master request	high
+class	pf			Js5Request	sa.a(ZBBIILga;I)V @153-179 sets padding, destination and expected CRC	high
+field	o	ib	Lwc;	pendingPriorityRequests	sa.a(ZBBIILga;I)V @217-225 inserts work for jf.a(I)Z @128-136	high
+field	qa	d	Lwc;	inFlightPriorityRequests	jf.a(I)Z @188-199 moves sent requests here for lookup at @632-642	high
+method	jf	a	(I)Z	pumpJs5	client.d(Z)V @22-44 starts connection handling when this returns false	high
+field	ac	kb	Lb;	activeJs5Socket	jf.a(I)Z @87-94 requires a socket when requests are outstanding	high
+method	client	h	(I)V	advanceJs5Connection	client.d(Z)V @44 drives connection stages 0 through 4	high
+field	te	f	I	js5ConnectionStage	client.h @104-386 tests and advances the connection state	high
+method	dc	a	(Ljava/lang/String;II)Lcc;	submitSocket	client.h @110-123 submits a type 1 task to dc.run	high
+field	hd	fb	Lcc;	js5SocketTask	client.h @123-195 stores the task and polls its status and result	high
+field	jc	X	Lb;	handshakeSocket	client.h @207-246 saves the socket for the first write	high
+class	b			BufferedSocket	b.<init> @34-71 sets the socket timeout and obtains both streams	high
+class	jd			ByteBuffer	client.h @210-239 constructs the five-byte handshake buffer	high
+method	jd	b	(BI)V	writeByte	client.h @222-224 writes the selector 15	high
+method	jd	a	(ZI)V	writeIntBE	client.h @229-232 writes revision 468 using shifts 24, 16, 8 and 0	high
+method	jd	h	(II)V	writeMediumBE	jf.a(I)Z @164-170 encodes the three-byte request key	high
+method	b	a	([BIIB)V	queueSocketWrite	client.h @235-246 submits five bytes at offset zero	high
+method	b	run	()V	runSocketWriter	b.run @118 and @163 writes and flushes the queued bytes	high
+method	b	b	(I)I	readSocketByte	client.h @327 reads the handshake status from the input stream	high
+method	client	a	(II)V	handleJs5ConnectError	client.h @159 reports a failed task and @340 reports a nonzero reply	high
+field	gf	m	I	js5ConnectFailures	client.a(II)V @35-40 increments this and client.h @393-394 clears it	high
+field	qa	r	I	js5RetryDelay	client.h @88-103 decrements the delay and skips connection work if the old value was positive	high
+method	lf	a	(BLjava/lang/String;)V	reportGameError	client.a(II)V @131-136 passes js5connect for the fourth startup failure	high
+method	tc	a	(Lb;IZ)V	installJs5Socket	client.h @362-382 hands off the accepted socket with the state flag	high
+method	nd	a	(IZ)V	sendJs5Mode	tc.a(Lb;IZ)V @46-48 passes zero and the state flag for a control write. Server-side meaning is unverified	medium
+field	ra	i	Ljd;	masterIndex	jf.a(I)Z @1167-1234 stores the completed buffer and reads archive entries	high
+method	ga	c	(III)V	loadArchiveIndex	jf.a(I)Z @1225-1234 passes version then CRC from the master entry	high
+field	ga	hb	I	expectedIndexVersion	ga.c(III)V @2 stores the version checked by ga.a(ZZ[BILtb;)V @412-418	high
+field	ga	jb	I	expectedIndexCrc	ga.c(III)V @7 stores the CRC checked by ga.a(ZZ[BILtb;)V @403-409	high
+field	ga	ob	Ltb;	indexStore	ga.c(III)V @35-76 chooses local index lookup or a priority request	high
+field	ga	kb	Ltb;	groupStore	ga.f(I)V @50-91 schedules local group checks when this store exists	high
+method	me	a	(IILga;Ltb;)V	loadLocalRecord	ga.c(III)V @76 checks pending writes before reading a local record	high
+class	tb			RecordStore	tb.<init> @20-38 retains the index, store ID, size limit and data file	high
+method	tb	a	(II)[B	readRecord	me.a(IILga;Ltb;)V @144 and te.run @70 read a record by its second argument	high
+method	ga	a	(ZZ[BILtb;)V	checkLocalRecord	me.a(IILga;Ltb;)V @156 and ie.f(I)V @64 supply foreground and background reads	high
+field	ga	nb	Z	fetchInvalidGroups	ga.a(ZZ[BILtb;)V @71-101 and @195-224 gates downloads after failed background checks	high
+field	ga	Ab	[Z	validLocalGroups	ga.a(II)V @15-41 checks the flag for a group before a local read	high
+method	ea	a	([BI)V	decodeArchiveIndex	ea.a([BI)V @362-466 reads group CRCs, versions and file counts	high
+method	ga	f	(I)V	scanLocalGroups	ga.a(ZZ[BILtb;)V @452 starts the scan after a valid index	high
+method	se	a	(IZLtb;Lga;)V	queueRecordRead	ga.f(I)V @91 requests a check for each nonempty group	high
+method	te	run	()V	runRecordWorker	te.run @59-88 reads into a completion queue and @99-122 handles writes	high
+method	ie	f	(I)V	drainRecordReads	client.a(I)V @22 processes completed reads on the client thread	high
+method	ga	a	(II)V	loadGroup	ga.a(II)V @8-66 uses a validated local group or requests it with priority	high
+method	ga	a	(ZIZZ[B)V	acceptDownload	jf.a(I)Z @1110-1159 delivers a CRC-checked index or group	high

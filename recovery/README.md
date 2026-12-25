@@ -140,3 +140,7 @@ the reference update failure, matching class sets and matching sample results.
 No endpoint, host, authentication, cryptography or integrity checks were changed.
 Login, gameplay, applet hosting and live services remain untested. These checks
 cover the observed paths and do not establish equivalence of every method.
+
+The separate [startup and JS5 trace](semantic/startup-js5.md) follows the
+first connection through the original bytecode. It includes the loopback
+capture, the alias index and the expected exchange after a successful status.
